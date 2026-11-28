@@ -1,0 +1,41 @@
+name: Profile cards
+
+on:
+  schedule:
+    # Diário, 06:17 UTC.
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  cards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Buscar contribuições
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          USERNAME: CamposCodes
+        run: python scripts/fetch_data.py
+
+      - name: Renderizar cards
+        run: python scripts/render_readme_cards.py
+
+      - name: Commit se houver mudança
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data cards
+          if git diff --cached --quiet; then
+            echo "Sem mudanças em data/ ou cards/."
+          else
+            git commit -m "Atualiza cards e dados de contribuição"
+            git push
+          fi
