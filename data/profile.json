@@ -1,40 +1,7 @@
 {
   "username": "CamposCodes",
   "name": "Gabriel Campos",
-  "role": "Full-Stack Developer",
-  "stack_line": "Java + Spring Boot + Vue.js",
-  "about": "Working as a full-stack developer. Information Systems undergraduate at UFJF, Brazil.",
-  "location": "Juiz de Fora, MG · Brazil",
-  "status": "Open to new opportunities",
-  "learning": ["Spring Boot (REST APIs, JPA/Hibernate)", "Vue 3 (Composition API, Pinia)", "Docker and Clean Architecture"],
-  "tiles": [
-    {"id": "backend", "title": "BACKEND", "lines": ["Java · Spring Boot", "PostgreSQL · Docker"], "cta": "VollMed API", "accent": "green", "url": "https://github.com/CamposCodes/VollMedAPI-Spring"},
-    {"id": "frontend", "title": "FRONTEND", "lines": ["Vue · Nuxt · React", "TypeScript"], "cta": "CookinUp", "accent": "blue", "url": "https://github.com/CamposCodes/CookinUp-Vue"},
-    {"id": "tooling", "title": "AI TOOLING", "lines": ["MCP server", "published on npm"], "cta": "taiga-r2da-mcp", "accent": "purple", "url": "https://github.com/CamposCodes/taiga-r2da-mcp"}
-  ],
-  "featured": {
-    "id": "taiga-r2da-mcp",
-    "repo": "taiga-r2da-mcp",
-    "description": "MCP server that lets AI models read, and optionally edit, Taiga 6 projects. Read-only by default.",
-    "stack": ["TypeScript", "Node.js", "MCP", "Zod"],
-    "badge": "npm · @campos-codes/taiga-r2da-mcp"
-  },
-  "repos": [
-    {"id": "skategame", "repo": "SkateGame", "description": "Endless skateboard game with tricks via keyboard or touch.", "stack": ["JavaScript", "HTML", "CSS"]},
-    {"id": "cookinup", "repo": "CookinUp-Vue", "description": "Suggests recipes from the ingredients you have.", "stack": ["Vue 3", "TypeScript", "Vite"]},
-    {"id": "vollmed", "repo": "VollMedAPI-Spring", "description": "REST API for a medical clinic: doctors, patients, appointments.", "stack": ["Java", "Spring Boot", "Flyway"]},
-    {"id": "uppercase", "repo": "BrowserExtensionJs-TransformaEmMaiusculo", "title": "Uppercase Extension", "description": "Chrome extension that uppercases everything you type.", "stack": ["JavaScript", "Chrome"]}
-  ],
-  "stack": [
-    {"group": "backend", "items": ["Java", "Spring Boot", "PostgreSQL", "Docker"]},
-    {"group": "frontend", "items": ["Vue.js", "Nuxt", "React", "Next.js", "JavaScript", "TypeScript"]},
-    {"group": "testing", "items": ["JUnit", "Jest", "Vitest", "Cypress", "Playwright"]},
-    {"group": "devops", "items": ["Jenkins", "ArgoCD", "Git", "GitHub"]},
-    {"group": "api", "items": ["Postman", "Insomnia"]}
-  ],
-  "contacts": [
-    {"id": "linkedin", "label": "LinkedIn", "url": "https://www.linkedin.com/in/gabriel-campos-lima-alves-947554249/"},
-    {"id": "email", "label": "Email", "url": "mailto:dev.camposgabriel@gmail.com"},
-    {"id": "instagram", "label": "Instagram", "url": "https://instagram.com/dev.camposg"}
-  ]
+  "headline": ["Full-stack developer working with", "Java, Spring Boot and Vue.js."],
+  "context": ["Information Systems undergraduate at UFJF.", "Juiz de Fora, Brazil."],
+  "status": "Open to new opportunities"
 }
