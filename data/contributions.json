@@ -1,12 +1,8 @@
 {
-  "generated_at": "2026-12-08T18:21:22+00:00",
-  "total": 1086,
-  "restricted": 729,
+  "generated_at": "2026-12-09T20:54:59+00:00",
+  "total": 1087,
+  "restricted": 649,
   "days": [
-    {
-      "date": "2025-12-09",
-      "count": 0
-    },
     {
       "date": "2025-12-10",
       "count": 21
@@ -1462,6 +1458,10 @@
     {
       "date": "2026-12-08",
       "count": 0
+    },
+    {
+      "date": "2026-12-09",
+      "count": 1
     }
   ],
   "months": [
@@ -1515,12 +1515,12 @@
     },
     {
       "month": "2026-12",
-      "count": 75
+      "count": 76
     }
   ],
-  "streak_current": 0,
+  "streak_current": 1,
   "streak_longest": 12,
-  "active_days": 167,
+  "active_days": 168,
   "busiest": {
     "date": "2026-10-12",
     "count": 71
