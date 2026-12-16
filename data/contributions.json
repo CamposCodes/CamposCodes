@@ -1,12 +1,8 @@
 {
-  "generated_at": "2026-12-15T01:36:49+00:00",
-  "total": 1106,
-  "restricted": 648,
+  "generated_at": "2026-12-16T02:17:55+00:00",
+  "total": 1275,
+  "restricted": 716,
   "days": [
-    {
-      "date": "2025-12-16",
-      "count": 1
-    },
     {
       "date": "2025-12-17",
       "count": 0
@@ -1449,25 +1445,29 @@
     },
     {
       "date": "2026-12-12",
-      "count": 22
+      "count": 28
     },
     {
       "date": "2026-12-13",
-      "count": 2
+      "count": 22
     },
     {
       "date": "2026-12-14",
-      "count": 10
+      "count": 61
     },
     {
       "date": "2026-12-15",
+      "count": 92
+    },
+    {
+      "date": "2026-12-16",
       "count": 0
     }
   ],
   "months": [
     {
       "month": "2025-12",
-      "count": 24
+      "count": 23
     },
     {
       "month": "2026-01",
@@ -1515,14 +1515,14 @@
     },
     {
       "month": "2026-12",
-      "count": 148
+      "count": 317
     }
   ],
-  "streak_current": 6,
+  "streak_current": 7,
   "streak_longest": 12,
   "active_days": 169,
   "busiest": {
-    "date": "2026-10-12",
-    "count": 71
+    "date": "2026-12-15",
+    "count": 92
   }
 }
