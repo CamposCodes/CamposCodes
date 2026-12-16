@@ -34,6 +34,7 @@ THEMES = {
 
 # Fonte 5x7 para o nome. "#" é quadrado aceso.
 GLYPHS = {
+    " ": (".....",) * 7,
     "A": (".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"),
     "B": ("####.", "#...#", "#...#", "####.", "#...#", "#...#", "####."),
     "C": (".###.", "#...#", "#....", "#....", "#....", "#...#", ".###."),
@@ -121,7 +122,7 @@ def document(width, height, label, theme, body, fonts=("sans",), motions=()):
 
 # ---------------------------------------------------------------- cabeçalho
 
-def name_cells(lines, columns):
+def name_cells(lines, columns, top=0):
     """Conjunto de (coluna, linha) acesos para cada linha de texto, centralizada."""
     lit = set()
     for line_index, word in enumerate(lines):
@@ -131,39 +132,23 @@ def name_cells(lines, columns):
             for row, bits in enumerate(GLYPHS[char]):
                 for col, bit in enumerate(bits):
                     if bit == "#":
-                        lit.add((left + char_index * 6 + col, line_index * 9 + row))
+                        lit.add((left + char_index * 6 + col, top + line_index * 9 + row))
     return lit
 
 
-def photo_block(grid, theme, x0, y0, pitch):
-    cell = pitch - 1
-    out = []
-    for y, row in enumerate(grid["rows"]):
-        for x, level in enumerate(row):
-            level = int(level)
-            if level and theme is THEMES["light"]:
-                level = 5 - level  # na rampa clara o nível alto é o tom escuro; a foto inverteria
-            if level:
-                out.append(square(x0 + x * pitch, y0 + y * pitch, cell, theme["heat"][level],
-                                  "pop", (x + y) * 0.018, radius=1.2))
-    return "".join(out)
-
-
-def header(profile, grid, theme, narrow):
-    """Foto em grade 40x40 e o nome que acende no meio de um gráfico aleatório."""
+def header(profile, theme, narrow):
+    """O nome que acende no meio de um gráfico de contribuições aleatório."""
     rng = random.Random(7)
     if narrow:
-        width, height = 400, 556
-        photo_x, photo_y, photo_pitch = 80, 32, 6
-        columns, rows, pitch, field_x, field_y = 46, 16, 8, 16, 300
-        text_x, anchor, lines_y = 200, "middle", (466, 494, 528)
+        width, height = 400, 300
+        words, columns, rows, pitch, field_x, field_y = profile["name"].upper().split(), 46, 16, 8, 16, 32
+        text_x, anchor, lines_y = 200, "middle", (210, 238, 272)
     else:
-        width, height = WIDE, 324
-        photo_x, photo_y, photo_pitch = 44, 40, 6
-        columns, rows, pitch, field_x, field_y = 50, 16, 10, 336, 40
-        text_x, anchor, lines_y = 336, "start", (244, 272, 300)
+        width, height = WIDE, 236
+        words, columns, rows, pitch, field_x, field_y = [profile["name"].upper()], 87, 9, 9.5, 27.5, 32
+        text_x, anchor, lines_y = 440, "middle", (152, 180, 212)
     cell = pitch - 2
-    lit = name_cells(profile["name"].upper().split(), columns)
+    lit = name_cells(words, columns, 1 if not narrow else 0)
     base, letters, noise = [], [], []
     for row in range(rows):
         for col in range(columns):
@@ -174,18 +159,14 @@ def header(profile, grid, theme, narrow):
             level = rng.choices(range(5), weights=(46, 26, 14, 9, 5))[0]
             if level:
                 noise.append(square(x, y, cell, theme["heat"][level], "noise", rng.random() * 0.6))
-    body = [photo_block(grid, theme, photo_x, photo_y, photo_pitch), *base, *letters, *noise]
+    body = [*base, *letters, *noise]
 
     copy = [text(text_x, lines_y[0], profile["headline"], 20 if not narrow else 17, theme["text"], 400,
                  anchor, track=-0.01),
             text(text_x, lines_y[1], profile["context"], 15, theme["muted"], anchor=anchor)]
     status = profile["status"]
-    if narrow:
-        dot_x = text_x - (len(status) * 8.2) / 2 - 10
-        copy.append(text(text_x + 8, lines_y[2], status, 15, theme["text"], 600, anchor))
-    else:
-        dot_x = text_x + 5
-        copy.append(text(text_x + 18, lines_y[2], status, 15, theme["text"], 600))
+    dot_x = text_x - (len(status) * 8.2) / 2 - 10
+    copy.append(text(text_x + 8, lines_y[2], status, 15, theme["text"], 600, anchor))
     copy.append(square(dot_x - 5, lines_y[2] - 10, 10, theme["heat"][3], "pop", 1.2, radius=2.5))
     body.append(f'<g class="rise"{delay(0.9)}>{"".join(copy[:-1])}</g>{copy[-1]}')
     label = f'{profile["name"]}. {profile["headline"]}. {profile["context"]}. {status}.'
@@ -393,7 +374,6 @@ def main():
     profile = json.loads((ROOT / "data" / "profile.json").read_text(encoding="utf-8"))
     data = json.loads((ROOT / "data" / "contributions.json").read_text(encoding="utf-8"))
     stats = json.loads((ROOT / "data" / "stats.json").read_text(encoding="utf-8"))
-    grid = json.loads((ROOT / "data" / "photo-grid.json").read_text(encoding="utf-8"))
     icons = json.loads((ROOT / "data" / "icons.json").read_text(encoding="utf-8"))
     out = ROOT / "cards"
     out.mkdir(exist_ok=True)
@@ -401,8 +381,8 @@ def main():
         stale.unlink()
     for mode, theme in THEMES.items():
         cards = {
-            f"header-{mode}": header(profile, grid, theme, False),
-            f"header-{mode}-narrow": header(profile, grid, theme, True),
+            f"header-{mode}": header(profile, theme, False),
+            f"header-{mode}-narrow": header(profile, theme, True),
             f"about-{mode}": about(profile, theme),
             f"stack-{mode}": stack(icons, theme),
             f"numbers-{mode}": numbers(stats, theme),
