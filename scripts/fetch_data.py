@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Busca as contribuições do GitHub (GraphQL) e grava data/contributions.json.
+"""Busca as contribuições do GitHub (GraphQL) e estatísticas do perfil (GraphQL) e grava
+data/contributions.json e data/stats.json.
 
 Só stdlib. Variáveis de ambiente:
   GITHUB_TOKEN  obrigatória (token com leitura do perfil).
@@ -34,6 +35,76 @@ query($login: String!) {
   }
 }
 """
+
+
+STATS_PATH = ROOT / "data" / "stats.json"
+TOP_LANGUAGES = 5
+
+STATS_QUERY = """
+query($login: String!) {
+  user(login: $login) {
+    contributionsCollection {
+      totalCommitContributions
+      totalPullRequestContributions
+      totalIssueContributions
+      restrictedContributionsCount
+    }
+    repositories(first: 100, ownerAffiliations: OWNER, isFork: false, privacy: PUBLIC) {
+      totalCount
+      nodes {
+        stargazerCount
+        languages(first: 10, orderBy: {field: SIZE, direction: DESC}) {
+          edges { size node { name color } }
+        }
+      }
+    }
+  }
+}
+"""
+
+
+def aggregate_languages(repositories, top=TOP_LANGUAGES):
+    """Função pura. Soma bytes por linguagem e devolve as `top` maiores mais "Other".
+
+    repositories: lista de nós do GraphQL com languages.edges.
+    Os percentuais são inteiros que somam exatamente 100 (maior resto), para
+    que cada quadrado da grade de 100 represente 1%. Lista vazia sem código.
+    """
+    sizes, colors = {}, {}
+    for repo in repositories:
+        for edge in (repo.get("languages") or {}).get("edges") or []:
+            name = edge["node"]["name"]
+            sizes[name] = sizes.get(name, 0) + int(edge["size"])
+            colors.setdefault(name, edge["node"].get("color") or "#8b949e")
+    total = sum(sizes.values())
+    if not total:
+        return []
+    ranked = sorted(sizes.items(), key=lambda item: (-item[1], item[0]))
+    groups = [(name, size, colors[name]) for name, size in ranked[:top]]
+    rest = sum(size for _, size in ranked[top:])
+    if rest:
+        groups.append(("Other", rest, "#8b949e"))
+    exact = [size * 100 / total for _, size, _ in groups]
+    percents = [int(value) for value in exact]
+    order = sorted(range(len(groups)), key=lambda i: -(exact[i] - percents[i]))
+    for i in order[:100 - sum(percents)]:
+        percents[i] += 1
+    return [{"name": name, "color": color, "percent": percent}
+            for (name, _, color), percent in zip(groups, percents) if percent > 0]
+
+
+def build_stats(user):
+    """Função pura. Converte o nó `user` do STATS_QUERY no contrato de data/stats.json."""
+    collection = user["contributionsCollection"]
+    repositories = user["repositories"]["nodes"]
+    return {
+        "commits": int(collection["totalCommitContributions"]) + int(collection["restrictedContributionsCount"]),
+        "pull_requests": int(collection["totalPullRequestContributions"]),
+        "issues": int(collection["totalIssueContributions"]),
+        "stars": sum(int(repo["stargazerCount"]) for repo in repositories),
+        "repositories": int(user["repositories"]["totalCount"]),
+        "languages": aggregate_languages(repositories),
+    }
 
 
 class FetchError(RuntimeError):
@@ -127,9 +198,9 @@ def build_payload(total, restricted, days, today, generated_at):
     }
 
 
-def fetch_collection(login, token):
-    """Consulta o GraphQL. Devolve (total, restricted, dias) ou levanta FetchError."""
-    body = json.dumps({"query": QUERY, "variables": {"login": login}}).encode("utf-8")
+def post_graphql(query, login, token):
+    """Executa uma consulta GraphQL e devolve o nó `user`, ou levanta FetchError."""
+    body = json.dumps({"query": query, "variables": {"login": login}}).encode("utf-8")
     request = urllib.request.Request(
         API_URL,
         data=body,
@@ -159,8 +230,17 @@ def fetch_collection(login, token):
 
     try:
         user = payload["data"]["user"]
-        if user is None:
-            raise FetchError(f"usuário '{login}' não encontrado")
+    except (KeyError, TypeError) as exc:
+        raise FetchError("resposta da API fora do formato esperado") from exc
+    if user is None:
+        raise FetchError(f"usuário '{login}' não encontrado")
+    return user
+
+
+def fetch_collection(login, token):
+    """Consulta o calendário. Devolve (total, restricted, dias) ou levanta FetchError."""
+    user = post_graphql(QUERY, login, token)
+    try:
         collection = user["contributionsCollection"]
         calendar = collection["contributionCalendar"]
         total = int(calendar["totalContributions"])
@@ -194,12 +274,17 @@ def main():
     now = datetime.now(timezone.utc)
     try:
         total, restricted, days = fetch_collection(login, token)
+        stats = build_stats(post_graphql(STATS_QUERY, login, token))
+    except (KeyError, TypeError, ValueError) as exc:
+        print(f"erro: estatísticas fora do formato esperado ({exc}). Nada foi alterado.", file=sys.stderr)
+        return 1
     except FetchError as exc:
         print(f"erro: {exc}. data/contributions.json não foi alterado.", file=sys.stderr)
         return 1
 
     payload = build_payload(total, restricted, days, now.date(), now.isoformat(timespec="seconds"))
     write_atomic(OUT_PATH, payload)
+    write_atomic(STATS_PATH, stats)
     print(
         f"ok: {login} total={payload['total']} restricted={payload['restricted']} "
         f"dias={len(payload['days'])} sequencia_atual={payload['streak_current']} "

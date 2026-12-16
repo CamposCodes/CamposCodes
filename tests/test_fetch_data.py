@@ -5,7 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
-from fetch_data import compute_metrics  # noqa: E402
+from fetch_data import aggregate_languages, compute_metrics  # noqa: E402
 
 TODAY = date(2026, 11, 28)
 
@@ -105,6 +105,28 @@ class ComputeMetricsTest(unittest.TestCase):
         self.assertEqual(m["days"][-1]["date"], TODAY.isoformat())
         self.assertEqual(m["streak_longest"], 365)
         self.assertEqual(m["busiest"]["count"], 1)
+
+
+def repo(*languages):
+    return {"languages": {"edges": [{"size": size, "node": {"name": name, "color": "#000"}}
+                                    for name, size in languages]}}
+
+
+class AggregateLanguagesTest(unittest.TestCase):
+    def test_percentuais_somam_100(self):
+        result = aggregate_languages([repo(("A", 1), ("B", 1), ("C", 1))])
+        self.assertEqual(sum(item["percent"] for item in result), 100)
+
+    def test_agrupa_excedente_em_other(self):
+        result = aggregate_languages([repo(*[(f"L{i}", 10 - i) for i in range(8)])], top=3)
+        self.assertEqual([item["name"] for item in result], ["L0", "L1", "L2", "Other"])
+
+    def test_soma_entre_repositorios(self):
+        result = aggregate_languages([repo(("Java", 30)), repo(("Java", 30), ("Vue", 40))])
+        self.assertEqual(result[0], {"name": "Java", "color": "#000", "percent": 60})
+
+    def test_sem_codigo(self):
+        self.assertEqual(aggregate_languages([{"languages": None}, repo()]), [])
 
 
 if __name__ == "__main__":

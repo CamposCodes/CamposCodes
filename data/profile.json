@@ -1,7 +1,35 @@
 {
   "username": "CamposCodes",
   "name": "Gabriel Campos",
-  "headline": ["Full-stack developer working with", "Java, Spring Boot and Vue.js."],
-  "context": ["Information Systems undergraduate at UFJF.", "Juiz de Fora, Brazil."],
-  "status": "Open to new opportunities"
+  "headline": "Full-stack developer · Java, Spring Boot, Vue.js",
+  "context": "Information Systems at UFJF · Juiz de Fora, Brazil",
+  "status": "Open to new opportunities",
+  "log": [
+    ["status", "open to new opportunities"],
+    ["feat", "full-stack developer, Java + Spring Boot + Vue.js"],
+    ["ship", "taiga-mcp, an MCP server for Taiga, on npm"],
+    ["learn", "JPA/Hibernate, Pinia, Clean Architecture"],
+    ["study", "Information Systems at UFJF"],
+    ["init", "based in Juiz de Fora, Brazil"]
+  ],
+  "projects": [
+    {"slug": "taiga-mcp", "name": "taiga-mcp", "url": "https://github.com/CamposCodes/taiga-mcp",
+     "description": ["MCP server that lets AI clients read, and", "optionally edit, Taiga 6 projects."],
+     "tech": "TypeScript · Node.js · MCP"},
+    {"slug": "vollmed", "name": "VollMed API", "url": "https://github.com/CamposCodes/VollMedAPI-Spring",
+     "description": ["REST API for a medical clinic: doctors,", "patients and appointments."],
+     "tech": "Java · Spring Boot · Flyway"},
+    {"slug": "cookinup", "name": "CookinUp", "url": "https://github.com/CamposCodes/CookinUp-Vue",
+     "description": ["Suggests recipes from the ingredients", "you already have."],
+     "tech": "Vue 3 · TypeScript · Vite"},
+    {"slug": "skategame", "name": "SkateGame", "url": "https://github.com/CamposCodes/SkateGame",
+     "description": ["Endless skateboard runner: jump obstacles", "and score by the trick you land."],
+     "tech": "JavaScript · HTML · CSS"}
+  ],
+  "links": [
+    {"slug": "linkedin", "label": "LinkedIn", "url": "https://www.linkedin.com/in/gabriel-campos-lima-alves-947554249/"},
+    {"slug": "email", "label": "Email", "url": "mailto:dev.camposgabriel@gmail.com"},
+    {"slug": "instagram", "label": "Instagram", "url": "https://instagram.com/dev.camposg"},
+    {"slug": "github", "label": "GitHub", "url": "https://github.com/CamposCodes"}
+  ]
 }

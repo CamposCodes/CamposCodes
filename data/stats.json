@@ -1,0 +1,39 @@
+{
+  "commits": 1210,
+  "pull_requests": 39,
+  "issues": 19,
+  "stars": 7,
+  "repositories": 59,
+  "languages": [
+    {
+      "name": "TypeScript",
+      "color": "#3178c6",
+      "percent": 73
+    },
+    {
+      "name": "Java",
+      "color": "#b07219",
+      "percent": 7
+    },
+    {
+      "name": "Vue",
+      "color": "#41b883",
+      "percent": 7
+    },
+    {
+      "name": "HTML",
+      "color": "#e34c26",
+      "percent": 6
+    },
+    {
+      "name": "JavaScript",
+      "color": "#f1e05a",
+      "percent": 5
+    },
+    {
+      "name": "Other",
+      "color": "#8b949e",
+      "percent": 2
+    }
+  ]
+}
